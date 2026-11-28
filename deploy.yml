@@ -1,0 +1,38 @@
+---
+- name: Deploy OnlineBookStore to Ubuntu and Amazon Linux 2023
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Install Nginx on Ubuntu
+      apt:
+        name: nginx
+        state: present
+        update_cache: yes
+      when: ansible_os_family == "Debian"
+
+    - name: Install Nginx on Amazon Linux 2023
+      dnf:
+        name: nginx
+        state: present
+      when: ansible_os_family == "RedHat"
+
+    - name: Copy index.html on Ubuntu
+      copy:
+        src: index.html
+        dest: /var/www/html/index.html
+        mode: '0644'
+      when: ansible_os_family == "Debian"
+
+    - name: Copy index.html on Amazon Linux 2023
+      copy:
+        src: index.html
+        dest: /usr/share/nginx/html/index.html
+        mode: '0644'
+      when: ansible_os_family == "RedHat"
+
+    - name: Restart and enable Nginx on both servers
+      service:
+        name: nginx
+        state: restarted
+        enabled: yes
